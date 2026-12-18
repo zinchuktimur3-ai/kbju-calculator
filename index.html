@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Калькулятор калорий, белков, жиров и углеводов под вашу цель + дневник веса">
+  <meta name="theme-color" content="#07090D">
+  <title>КБЖУ Калькулятор</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="КБЖУ">
+
+  <!-- Шрифты (без интернета подставятся системные) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@500;600;700&display=swap">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Иконки: объявлены один раз, используются через <use href="#i-..."> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <div class="container">
+    <!-- ===== Навигация ===== -->
+    <header class="nav">
+      <a class="brand" href="#calc" aria-label="КБЖУ — на главную">
+        <span class="logo"><svg class="icon"><use href="#i-leaf"/></svg></span>
+        <span class="brand__text"><strong>КБЖУ</strong><small>калькулятор и дневник веса</small></span>
+      </a>
+      <nav class="tabs" aria-label="Разделы">
+        <a class="tab is-active" href="#calc" data-section="calc">Калькулятор</a>
+        <a class="tab" href="#weight" data-section="weight">Дневник веса</a>
+        <a class="tab" href="#menu" data-section="menu">Меню</a>
+      </nav>
+      <button type="button" class="btn btn--outline install-btn" hidden>
+        <svg class="icon"><use href="#i-download"/></svg><span>Установить</span>
+      </button>
+    </header>
+
+    <main class="main" id="calc">
+      <!-- ===== Форма ===== -->
+      <section class="card form-card reveal-once" aria-labelledby="form-title">
+        <div class="card__head">
+          <h2 id="form-title" class="h-display">Ваши данные</h2>
+          <p class="muted">Заполните — посчитаем норму за секунду</p>
+        </div>
+
+        <form id="calc-form" novalidate>
+          <fieldset class="field">
+            <legend class="label">Пол</legend>
+            <div class="seg">
+              <label><input type="radio" name="sex" value="male" checked><span>Мужской</span></label>
+              <label><input type="radio" name="sex" value="female"><span>Женский</span></label>
+            </div>
+          </fieldset>
+
+          <div class="nums">
+            <div class="field">
+              <label class="label" for="age">Возраст</label>
+              <div class="input"><input id="age" name="age" type="text" inputmode="numeric" autocomplete="off" placeholder="25" aria-describedby="age-error"><span>лет</span></div>
+              <small class="error" id="age-error" role="alert"></small>
+            </div>
+            <div class="field">
+              <label class="label" for="height">Рост</label>
+              <div class="input"><input id="height" name="height" type="text" inputmode="decimal" autocomplete="off" placeholder="175" aria-describedby="height-error"><span>см</span></div>
+              <small class="error" id="height-error" role="alert"></small>
+            </div>
+            <div class="field">
+              <label class="label" for="weight-input">Вес</label>
+              <div class="input"><input id="weight-input" name="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="70" aria-describedby="weight-error"><span>кг</span></div>
+              <small class="error" id="weight-error" role="alert"></small>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="activity">Уровень активности</label>
+            <div class="select">
+              <select id="activity" name="activity">
+                <option value="1.2">Сидячий образ жизни (×1.2)</option>
+                <option value="1.375" selected>Лёгкая: 1–3 тренировки/нед (×1.375)</option>
+                <option value="1.55">Средняя: 3–5 тренировок/нед (×1.55)</option>
+                <option value="1.725">Высокая: 6–7 тренировок/нед (×1.725)</option>
+                <option value="1.9">Очень высокая: труд + спорт (×1.9)</option>
+              </select>
+              <svg class="icon"><use href="#i-chevron"/></svg>
+            </div>
+          </div>
+
+          <fieldset class="field">
+            <legend class="label">Цель</legend>
+            <div class="goals" id="goals"></div> <!-- карточки создаются в script.js -->
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="btn btn--primary">Рассчитать</button>
+            <button type="button" class="btn btn--ghost" id="reset-btn">Сбросить</button>
+          </div>
+        </form>
+      </section>
+
+      <div class="results-col">
+        <!-- ===== Заглушка ===== -->
+        <section class="card placeholder" id="placeholder">
+          <div class="placeholder__ring"><svg class="icon"><use href="#i-flame"/></svg></div>
+          <h2 class="h-display">Здесь появится ваша норма</h2>
+          <p class="muted">Заполните форму и нажмите «Рассчитать» — покажем калории, БЖУ, ИМТ и меню на день.</p>
+        </section>
+
+        <!-- ===== Результаты ===== -->
+        <section class="results" id="results" hidden aria-live="polite">
+          <div class="results__head reveal">
+            <div>
+              <h2 class="h-display h-display--lg">Ваш результат</h2>
+              <p class="muted" id="summary-line"></p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" id="copy-btn">
+              <svg class="icon"><use href="#i-copy"/></svg><span>Скопировать</span>
+            </button>
+          </div>
+
+          <div class="alert reveal" id="warnings" hidden></div>
+
+          <article class="hero reveal">
+            <div class="hero__text">
+              <span class="badge"><svg class="icon"><use href="#i-flame"/></svg><span id="goal-badge"></span></span>
+              <p class="hero__label">Дневная норма калорий</p>
+              <p class="hero__number"><span id="kcal-value">0</span><small>ккал</small></p>
+              <div class="chips">
+                <span class="chip"><b>BMR</b> <span id="bmr-chip"></span></span>
+                <span class="chip"><b>TDEE</b> <span id="tdee-chip"></span></span>
+                <span class="chip"><b>ИМТ</b> <span id="bmi-chip"></span></span>
+              </div>
+            </div>
+            <div class="donut">
+              <canvas id="macro-chart" width="220" height="220" role="img" aria-label="Кольцевая диаграмма распределения БЖУ"></canvas>
+              <div class="donut__center"><small>БЖУ</small><strong id="donut-ratio">0/0/0</strong><span>% калорий</span></div>
+            </div>
+          </article>
+
+          <div class="macros">
+            <article class="macro macro--protein reveal">
+              <div class="macro__top"><span class="macro__icon"></span><span class="macro__name">Белки</span><span class="macro__pct" id="protein-pct"></span></div>
+              <p class="macro__value"><span id="protein-value">0</span><small>г</small></p>
+              <div class="macro__bar"><i id="protein-bar"></i></div>
+              <p class="macro__hint" id="protein-hint"></p>
+            </article>
+            <article class="macro macro--fat reveal">
+              <div class="macro__top"><span class="macro__icon"></span><span class="macro__name">Жиры</span><span class="macro__pct" id="fat-pct"></span></div>
+              <p class="macro__value"><span id="fat-value">0</span><small>г</small></p>
+              <div class="macro__bar"><i id="fat-bar"></i></div>
+              <p class="macro__hint" id="fat-hint"></p>
+            </article>
+            <article class="macro macro--carbs reveal">
+              <div class="macro__top"><span class="macro__icon"></span><span class="macro__name">Углеводы</span><span class="macro__pct" id="carbs-pct"></span></div>
+              <p class="macro__value"><span id="carbs-value">0</span><small>г</small></p>
+              <div class="macro__bar"><i id="carbs-bar"></i></div>
+              <p class="macro__hint" id="carbs-hint"></p>
+            </article>
+          </div>
+
+          <div class="row-2">
+            <article class="card reveal">
+              <h3 class="h-display h-display--sm">Индекс массы тела</h3>
+              <div class="bmi">
+                <span class="bmi__value" id="bmi-value">0</span>
+                <span class="bmi__cat" id="bmi-category"></span>
+              </div>
+              <div class="bmi-scale" aria-hidden="true">
+                <div class="bmi-scale__bar"></div>
+                <div class="bmi-scale__marker" id="bmi-marker"></div>
+                <span style="left:0%">15</span><span style="left:14%">18,5</span><span style="left:40%">25</span><span style="left:60%">30</span><span style="left:100%">40</span>
+              </div>
+              <p class="muted small" id="bmi-note"></p>
+            </article>
+            <article class="card reveal">
+              <h3 class="h-display h-display--sm" id="tips-title">Советы</h3>
+              <ul class="tips" id="tips"></ul>
+            </article>
+          </div>
+
+          <article class="card reveal" id="menu">
+            <div class="card__row">
+              <h3 class="h-display h-display--sm">Примерное меню на день</h3>
+              <span class="muted small strong">25 / 35 / 30 / 10 %</span>
+            </div>
+            <div class="meals" id="meals"></div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===== Дневник веса ===== -->
+    <section class="card weight" id="weight" aria-labelledby="weight-title">
+      <div class="weight__head">
+        <div>
+          <h2 id="weight-title" class="h-display h-display--lg">Дневник веса</h2>
+          <p class="muted">Взвешивайтесь утром натощак — линия показывает среднее за 7 дней</p>
+        </div>
+        <div class="range" role="group" aria-label="Период">
+          <button type="button" data-range="30">30 дней</button>
+          <button type="button" data-range="90" class="is-active">90 дней</button>
+          <button type="button" data-range="all">Всё</button>
+        </div>
+      </div>
+
+      <div class="weight__body">
+        <div class="wchart">
+          <canvas id="weight-chart" role="img" aria-label="График изменения веса"></canvas>
+          <div class="wchart__tip" id="weight-tip" hidden></div>
+          <div class="wchart__empty" id="weight-empty">
+            <svg class="icon"><use href="#i-trend"/></svg>
+            <p><strong>Пока нет записей</strong><br>Добавьте первое взвешивание — здесь появится график.</p>
+          </div>
+        </div>
+
+        <aside class="weight__side">
+          <div class="wstats">
+            <div class="wstat"><span class="label">Старт</span><strong id="w-start">—</strong></div>
+            <div class="wstat"><span class="label">Сейчас</span><strong id="w-now">—</strong></div>
+            <div class="wstat"><span class="label">Изменение</span><strong id="w-change">—</strong></div>
+            <div class="wstat"><span class="label">До цели</span><strong id="w-left">—</strong></div>
+          </div>
+
+          <form class="wform" id="weight-form" novalidate>
+            <span class="label">Новая запись</span>
+            <div class="wform__row">
+              <div class="input input--sm"><input type="date" id="w-date" name="date" aria-label="Дата"></div>
+              <div class="input input--sm"><input type="text" id="w-value" name="weight" inputmode="decimal" placeholder="74,8" aria-label="Вес, кг" autocomplete="off"><span>кг</span></div>
+              <button type="submit" class="btn btn--icon" aria-label="Добавить запись"><svg class="icon"><use href="#i-plus"/></svg></button>
+            </div>
+            <small class="error" id="w-error" role="alert"></small>
+            <label class="wgoal">
+              <span>Целевой вес</span>
+              <span class="input input--sm input--inline"><input type="text" id="w-goal" inputmode="decimal" placeholder="—" autocomplete="off" aria-label="Целевой вес, кг"><span>кг</span></span>
+            </label>
+          </form>
+
+          <ul class="wlist" id="weight-list"></ul>
+        </aside>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      <svg class="icon"><use href="#i-alert"/></svg>
+      Это ориентировочный расчёт, не медицинская рекомендация. При заболеваниях проконсультируйтесь с врачом.
+    </p>
+    <footer class="footer muted small">Формула Миффлина — Сан-Жеора · данные хранятся только в вашем браузере</footer>
+  </div>
+
+  <!-- Нижняя панель для телефона -->
+  <nav class="tabbar" aria-label="Разделы">
+    <a href="#calc" data-section="calc" class="is-active"><svg class="icon"><use href="#i-calc"/></svg>Расчёт</a>
+    <a href="#weight" data-section="weight"><svg class="icon"><use href="#i-trend"/></svg>Вес</a>
+    <a href="#menu" data-section="menu"><svg class="icon"><use href="#i-menu"/></svg>Меню</a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-action" hidden></button></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+  <script src="weight.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

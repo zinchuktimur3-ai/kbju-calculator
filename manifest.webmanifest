@@ -1,0 +1,21 @@
+{
+  "name": "КБЖУ Калькулятор",
+  "short_name": "КБЖУ",
+  "description": "Калории, белки, жиры и углеводы под вашу цель + дневник веса",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07090D",
+  "theme_color": "#07090D",
+  "categories": ["health", "fitness", "food"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Дневник веса", "short_name": "Вес", "url": "./#weight", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
